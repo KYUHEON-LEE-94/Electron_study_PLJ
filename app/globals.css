@@ -5,6 +5,13 @@
   --foreground: #171717;
 }
 
+html, body {
+  background: transparent !important; /* 창 모서리 여백 투명화 */
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* 전체 스크롤 방지 (앱처럼 보이기 위해) */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

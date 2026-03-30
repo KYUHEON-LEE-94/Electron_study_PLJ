@@ -1,65 +1,83 @@
-import Image from "next/image";
+'use client'
+import { useState } from 'react';
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    const [memo, setMemo] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('my-memo') || '';
+        }
+        return '';
+    });
+
+    const saveMemo = (val) => {
+        setMemo(val);
+        localStorage.setItem('my-memo', val);
+    };
+
+    // 🚀 버튼 클릭 함수: preload.js에서 정의한 이름을 그대로 사용합니다.
+    const handleMinimize = () => {
+        if (window.electronAPI) {
+            window.electronAPI.minimize();
+        }
+    };
+
+    const handleClose = () => {
+        if (window.electronAPI) {
+            window.electronAPI.close();
+        }
+    };
+
+    return (
+        <main className="flex flex-col h-screen bg-gradient-to-br from-slate-50 to-slate-200 p-6 overflow-hidden">
+            {/* 🚀 상단 드래그 영역 */}
+            <div
+                className="h-10 flex items-center justify-between px-4 select-none"
+                style={{ WebkitAppRegion: 'drag' }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+                <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-amber-400" />
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Quick Memo</span>
+                </div>
+
+                {/* 🚀 버튼 영역: 반드시 no-drag여야 클릭이 먹힙니다! */}
+                <div className="flex gap-4" style={{ WebkitAppRegion: 'no-drag' }}>
+                    <button
+                        onClick={handleMinimize}
+                        className="text-slate-400 hover:text-slate-600 p-2 transition-transform active:scale-90"
+                    >
+                        ⎯
+                    </button>
+                    <button
+                        onClick={handleClose}
+                        className="text-slate-400 hover:text-red-500 p-2 transition-transform active:scale-90"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            {/* 메모 영역 */}
+            <div className="flex-1 relative group mt-2">
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-200 to-yellow-400 rounded-3xl blur opacity-20 group-focus-within:opacity-40 transition duration-500"></div>
+                <textarea
+                    className="relative w-full h-full p-6 bg-white/80 backdrop-blur-xl border border-white/20 rounded-3xl shadow-xl
+                     text-slate-700 leading-relaxed outline-none resize-none transition-all
+                     placeholder:text-slate-300 focus:ring-2 focus:ring-amber-200/50"
+                    placeholder="어떤 생각을 하고 계신가요?"
+                    value={memo}
+                    onChange={(e) => saveMemo(e.target.value)}
+                />
+            </div>
+
+            {/* 하단 정보 */}
+            <div className="mt-4 flex justify-between items-center px-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                  {memo.length} characters
+                </span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                  Auto Saved
+                </span>
+            </div>
+        </main>
+    );
 }

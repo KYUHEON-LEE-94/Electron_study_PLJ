@@ -1,12 +1,15 @@
 {
   "name": "my-memo-app",
   "version": "0.1.0",
+  "main": "main.js",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "dist": "npm run build && electron-builder",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "electron": "nodemon --watch main.js --exec electron ."
   },
   "dependencies": {
     "next": "16.2.1",
@@ -16,8 +19,26 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "babel-plugin-react-compiler": "1.0.0",
+    "electron": "^41.1.0",
+    "electron-builder": "^26.8.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
+    "nodemon": "^3.1.14",
     "tailwindcss": "^4"
+  },
+  "build": {
+    "appId": "com.my.memo.app",
+    "files": [
+      "out/**/*",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    }
   }
 }
